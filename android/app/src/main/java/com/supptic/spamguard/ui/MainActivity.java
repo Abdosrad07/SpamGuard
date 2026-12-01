@@ -9,6 +9,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.supptic.spamguard.R;
+import android.content.Intent;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -22,5 +23,12 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        toolbar.setOnMenuItemClickListener(item -> { 
+    if (item.getItemId() == R.id.action_historique) { 
+        startActivity(new Intent(this, HistoriqueActivity.class)); 
+        return true; 
+    } 
+    return false; 
+}); 
     }
 }
