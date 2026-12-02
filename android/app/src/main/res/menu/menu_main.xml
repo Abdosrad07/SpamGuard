@@ -6,4 +6,7 @@
         android:id="@+id/action_historique"
         android:title="@string/app_name"
         app:showAsAction="never" />
+
+    <item android:id="@+id/menu_historique" android:title="@string/menu_historique" app:showAsAction="never" />
+    <item android:id="@+id/menu_modele" android:title="@string/menu_modele" app:showAsAction="never" />
 </menu>

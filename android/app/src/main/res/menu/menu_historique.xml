@@ -4,6 +4,6 @@
 
     <item
         android:id="@+id/action_vider"
-        android:title="@string/app_name"
+        android:title="@string/vider"
         app:showAsAction="never" />
 </menu>
