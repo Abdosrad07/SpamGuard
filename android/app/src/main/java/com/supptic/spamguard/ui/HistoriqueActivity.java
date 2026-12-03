@@ -18,7 +18,7 @@ public class HistoriqueActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_historique);
 
-        MaterialToolbar toolbar = findViewById(R.id.toolbarHistorique);
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
         toolbar.inflateMenu(R.menu.menu_historique);
 
@@ -28,7 +28,7 @@ public class HistoriqueActivity extends AppCompatActivity {
         recycler.setLayoutManager(new LinearLayoutManager(this));
         recycler.setAdapter(adapter);
 
-        View vueVide = findViewById(R.id.vueHistoriqueVide);
+        View vueVide = findViewById(R.id.layoutVide);
         viewModel.getHistorique().observe(this, analyses -> {
             adapter.submitList(analyses);
             boolean vide = analyses == null || analyses.isEmpty();

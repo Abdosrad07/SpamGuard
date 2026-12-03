@@ -1,62 +1,89 @@
 package com.supptic.spamguard.ui;
 
+import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.supptic.spamguard.R;
 import com.supptic.spamguard.model.Analyse;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
-public class AnalyseAdapter extends RecyclerView.Adapter<AnalyseAdapter.ViewHolder> {
-    private final List<Analyse> analyses = new ArrayList<>();
-
-    public void submitList(List<Analyse> nouvellesAnalyses) {
-        analyses.clear();
-        if (nouvellesAnalyses != null) analyses.addAll(nouvellesAnalyses);
-        notifyDataSetChanged();
+public class AnalyseAdapter extends ListAdapter<Analyse, AnalyseAdapter.AnalyseViewHolder> {
+    public AnalyseAdapter() {
+        super(DIFF);
     }
 
     @NonNull
     @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public AnalyseViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_analyse, parent, false);
-        return new ViewHolder(view);
+        return new AnalyseViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        Analyse analyse = analyses.get(position);
-        boolean spam = analyse.getReponse().isSpam();
-        holder.tvTexte.setText(analyse.getTexte());
-        holder.tvVerdict.setText(spam ? R.string.verdict_spam : R.string.verdict_fiable);
-        holder.tvVerdict.setTextColor(ContextCompat.getColor(holder.itemView.getContext(),
-                spam ? R.color.danger : R.color.safe));
-        holder.tvConfiance.setText(holder.itemView.getContext().getString(
-                R.string.pourcentage_format, analyse.getReponse().getConfiance()));
+    public void onBindViewHolder(@NonNull AnalyseViewHolder holder, int position) {
+        holder.bind(getItem(position));
     }
 
-    @Override
-    public int getItemCount() { return analyses.size(); }
+    static class AnalyseViewHolder extends RecyclerView.ViewHolder {
+        private static final SimpleDateFormat HEURE =
+                new SimpleDateFormat("HH:mm", Locale.FRANCE);
+        private final ImageView ivIcone;
+        private final TextView tvTexte, tvVerdict, tvHeure, tvPourcentage;
 
-    static class ViewHolder extends RecyclerView.ViewHolder {
-        final TextView tvTexte;
-        final TextView tvVerdict;
-        final TextView tvConfiance;
-
-        ViewHolder(@NonNull View itemView) {
+        AnalyseViewHolder(@NonNull View itemView) {
             super(itemView);
+            ivIcone = itemView.findViewById(R.id.ivIcone);
             tvTexte = itemView.findViewById(R.id.tvTexte);
             tvVerdict = itemView.findViewById(R.id.tvVerdict);
-            tvConfiance = itemView.findViewById(R.id.tvConfiance);
+            tvHeure = itemView.findViewById(R.id.tvHeure);
+            tvPourcentage = itemView.findViewById(R.id.tvPourcentage);
+        }
+
+        void bind(Analyse analyse) {
+            boolean spam = analyse.getReponse().isSpam();
+            int couleur = ContextCompat.getColor(itemView.getContext(),
+                    spam ? R.color.danger : R.color.safe);
+            int fond = ContextCompat.getColor(itemView.getContext(),
+                    spam ? R.color.danger_container : R.color.safe_container);
+
+            ivIcone.setImageResource(spam ? R.drawable.ic_dangerous : R.drawable.ic_check_circle);
+            ivIcone.setBackgroundTintList(ColorStateList.valueOf(fond));
+            ImageViewCompat.setImageTintList(ivIcone, ColorStateList.valueOf(couleur));
+            tvTexte.setText(analyse.getTexte());
+            tvVerdict.setText(spam ? R.string.verdict_spam : R.string.verdict_fiable);
+            tvVerdict.setTextColor(couleur);
+            tvHeure.setText("· " + HEURE.format(new Date(analyse.getHorodatage())));
+            tvPourcentage.setText(itemView.getContext().getString(
+                    R.string.pourcentage_format, analyse.getReponse().getConfiance()));
+            tvPourcentage.setTextColor(couleur);
         }
     }
+
+    private static final DiffUtil.ItemCallback<Analyse> DIFF =
+            new DiffUtil.ItemCallback<Analyse>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull Analyse a, @NonNull Analyse b) {
+                    return a.getHorodatage() == b.getHorodatage();
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull Analyse a, @NonNull Analyse b) {
+                    return a.getTexte().equals(b.getTexte());
+                }
+            };
 }

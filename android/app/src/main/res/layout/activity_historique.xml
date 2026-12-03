@@ -30,7 +30,6 @@ android:clipToPadding="false"
 android:paddingVertical="10dp"
 app:layout_behavior="@string/appbar_scrolling_view_behavior"
 tools:listitem="@layout/item_analyse" />
-<!-- État vide -->
 <LinearLayout
 android:id="@+id/layoutVide"
 android:layout_width="match_parent"
@@ -67,14 +66,3 @@ android:textColor="@color/text_secondary"
 android:textSize="15sp" />
 </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
-Le menu de cet écran, res/menu/menu_historique.xml :
-<?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android"
-xmlns:app="http://schemas.android.com/apk/res-auto">
-<item
-android:id="@+id/action_vider"
-android:icon="@drawable/ic_delete_sweep"
-android:title="@string/vider"
-app:iconTint="@color/on_primary"
-app:showAsAction="ifRoom" />
-</menu>
