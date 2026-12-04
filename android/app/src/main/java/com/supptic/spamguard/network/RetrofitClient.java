@@ -6,7 +6,8 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 public class RetrofitClient {
-    private static final String BASE_URL = "http://10.0.2.2:8000/";
+    // Adresse IPv4 du PC sur le Wi-Fi. Utiliser 10.0.2.2 pour un émulateur Android Studio.
+    private static final String BASE_URL = "http://10.53.239.159:8000/";
     private static ApiService api;
 
     public static synchronized ApiService getApi() {
