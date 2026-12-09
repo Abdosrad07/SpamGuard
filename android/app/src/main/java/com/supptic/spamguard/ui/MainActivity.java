@@ -19,6 +19,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
@@ -32,6 +33,7 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnAnalyser;
     private LinearProgressIndicator progress;
     private MaterialCardView cardResultat;
+    private Chip chipServeur;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,6 +44,7 @@ public class MainActivity extends AppCompatActivity {
         btnAnalyser = findViewById(R.id.btnAnalyser);
         progress = findViewById(R.id.progress);
         cardResultat = findViewById(R.id.cardResultat);
+        chipServeur = findViewById(R.id.chipServeur);
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setOnMenuItemClickListener(item -> {
@@ -61,6 +64,7 @@ public class MainActivity extends AppCompatActivity {
                 tilMessage.getEditText().setText(R.string.texte_exemple_arnaque));
         findViewById(R.id.chipNormal).setOnClickListener(v ->
                 tilMessage.getEditText().setText(R.string.texte_exemple_normal));
+        chipServeur.setOnClickListener(v -> viewModel.verifierServeur());
 
         viewModel = new ViewModelProvider(this).get(AnalyseViewModel.class);
         viewModel.getAnalyse().observe(this, resultat -> {
@@ -81,6 +85,34 @@ public class MainActivity extends AppCompatActivity {
                                     Snackbar.LENGTH_LONG)
                             .setAction(R.string.reessayer, v -> lancerAnalyse())
                             .show();
+                    break;
+            }
+        });
+
+        viewModel.getEtatServeur().observe(this, resultat -> {
+            switch (resultat.etat) {
+                case CHARGEMENT:
+                    chipServeur.setText("Vérification…");
+                    chipServeur.setChipBackgroundColor(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.on_primary_20)));
+                    chipServeur.setChipIconTint(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.on_primary)));
+                    break;
+                case SUCCES:
+                    if (resultat.donnees != null && "ok".equals(resultat.donnees.getStatut())) {
+                        chipServeur.setText("Serveur en ligne");
+                        chipServeur.setTextColor(ContextCompat.getColor(this, R.color.on_primary));
+                        chipServeur.setChipBackgroundColor(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.safe)));
+                        chipServeur.setChipIconTint(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.on_primary)));
+                        chipServeur.setChipIcon(ContextCompat.getDrawable(this, R.drawable.ic_check_circle));
+                    } else {
+                        chipServeur.setText("Serveur erreur");
+                        chipServeur.setTextColor(ContextCompat.getColor(this, R.color.on_primary));
+                        chipServeur.setChipIconTint(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.on_primary)));
+                        chipServeur.setChipBackgroundColor(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.danger)));
+                    }
+                    break;
+                case ERREUR:
+                    chipServeur.setText("Serveur hors ligne");
+                    chipServeur.setChipBackgroundColor(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.danger)));
                     break;
             }
         });
@@ -151,5 +183,11 @@ public class MainActivity extends AppCompatActivity {
         if (imm != null && getCurrentFocus() != null) {
             imm.hideSoftInputFromWindow(getCurrentFocus().getWindowToken(), 0);
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        viewModel.verifierServeur();
     }
 }

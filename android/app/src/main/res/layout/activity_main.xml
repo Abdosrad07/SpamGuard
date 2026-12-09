@@ -54,11 +54,36 @@
                     android:textSize="15sp" />
             </LinearLayout>
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="12dp">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipServeur"
+                    style="@style/Widget.Material3.Chip.Assist"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="40dp"
+                    android:text="Vérification…"
+                    android:textColor="@color/text_primary"
+                    app:chipBackgroundColor="@color/outline"
+                    app:chipIcon="@drawable/ic_shield"
+                    app:chipIconTint="@color/text_primary"
+                    app:chipMinHeight="40dp"
+                    app:chipStrokeWidth="0dp" />
+            </LinearLayout>
+
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:layout_marginTop="-36dp"
+                android:layout_marginTop="0dp"
                 android:layout_marginEnd="16dp"
                 app:cardCornerRadius="22dp"
                 app:cardElevation="4dp">
