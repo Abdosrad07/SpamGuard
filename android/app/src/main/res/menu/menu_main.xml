@@ -13,4 +13,12 @@
         android:title="@string/menu_modele"
         app:iconTint="@color/on_primary"
         app:showAsAction="always" />
+    <item
+        android:id="@+id/action_api_serveur"
+        android:title="Serveur distant"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_api_locale"
+        android:title="PC local"
+        app:showAsAction="never" />
 </menu>

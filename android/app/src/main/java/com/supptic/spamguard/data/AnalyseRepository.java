@@ -34,44 +34,47 @@ public class AnalyseRepository {
     public LiveData<List<Analyse>> getHistorique() { return historique; }
 
     public void analyser(String texte, Rappel<ReponseAnalyse> rappel) {
+        long debut = System.currentTimeMillis();
         executer(api.analyser(new RequeteAnalyse(texte)), resultat -> {
             if (resultat.etat == Resultat.Etat.SUCCES) {
                 List<Analyse> liste = new ArrayList<>(historique.getValue());
-                liste.add(0, new Analyse(texte, resultat.donnees));
+                liste.add(0, new Analyse(texte, resultat.donnees, resultat.tempsReponse));
                 historique.setValue(liste);
             }
             rappel.surResultat(resultat);
-        });
+        }, debut);
     }
 
     public void infosModele(Rappel<InfosModele> rappel) {
-        executer(api.infosModele(), rappel);
+        executer(api.infosModele(), rappel, 0L);
     }
 
     public void verifierServeur(Rappel<EtatServeur> rappel) {
-        executer(api.sante(), rappel);
+        executer(api.sante(), rappel, 0L);
     }
 
     public void viderHistorique() {
         historique.setValue(new ArrayList<>());
     }
 
-    private <T> void executer(Call<T> appel, Rappel<T> rappel) {
+    private <T> void executer(Call<T> appel, Rappel<T> rappel, long debut) {
         appel.enqueue(new Callback<T>() {
             @Override
             public void onResponse(@NonNull Call<T> call, @NonNull Response<T> response) {
+                long duree = debut == 0 ? 0 : System.currentTimeMillis() - debut;
                 if (response.isSuccessful()) {
-                    rappel.surResultat(Resultat.succes(response.body()));
+                    rappel.surResultat(Resultat.succes(response.body(), duree));
                 } else {
-                    rappel.surResultat(Resultat.erreur(messageErreur(response)));
+                    rappel.surResultat(Resultat.erreur(messageErreur(response), duree));
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<T> call, @NonNull Throwable t) {
+                long duree = debut == 0 ? 0 : System.currentTimeMillis() - debut;
                 String message = t.getClass().getSimpleName() + ": " + t.getMessage();
                 Log.e("AnalyseRepository", message, t);
-                rappel.surResultat(Resultat.erreur(message));
+                rappel.surResultat(Resultat.erreur(message, duree));
             }
         });
     }

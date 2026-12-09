@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.supptic.spamguard.R;
 import com.supptic.spamguard.model.Analyse;
+import static com.supptic.spamguard.model.Analyse.*;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -43,7 +44,7 @@ public class AnalyseAdapter extends ListAdapter<Analyse, AnalyseAdapter.AnalyseV
         private static final SimpleDateFormat HEURE =
                 new SimpleDateFormat("HH:mm", Locale.FRANCE);
         private final ImageView ivIcone;
-        private final TextView tvTexte, tvVerdict, tvHeure, tvPourcentage;
+        private final TextView tvTexte, tvVerdict, tvHeure, tvPourcentage, tvTempsReponse;
 
         AnalyseViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -52,6 +53,7 @@ public class AnalyseAdapter extends ListAdapter<Analyse, AnalyseAdapter.AnalyseV
             tvVerdict = itemView.findViewById(R.id.tvVerdict);
             tvHeure = itemView.findViewById(R.id.tvHeure);
             tvPourcentage = itemView.findViewById(R.id.tvPourcentage);
+            tvTempsReponse = itemView.findViewById(R.id.tvTempsReponse);
         }
 
         void bind(Analyse analyse) {
@@ -71,6 +73,8 @@ public class AnalyseAdapter extends ListAdapter<Analyse, AnalyseAdapter.AnalyseV
             tvPourcentage.setText(itemView.getContext().getString(
                     R.string.pourcentage_format, analyse.getReponse().getConfiance()));
             tvPourcentage.setTextColor(couleur);
+            long temps = analyse.getTempsReponse();
+            tvTempsReponse.setText(itemView.getContext().getString(R.string.reponse_en, temps));
         }
     }
 
