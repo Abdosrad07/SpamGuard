@@ -5,11 +5,14 @@ import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.text.InputType;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
@@ -25,6 +28,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
 import com.supptic.spamguard.R;
 import com.supptic.spamguard.model.ReponseAnalyse;
+import com.supptic.spamguard.network.RetrofitClient;
 import com.supptic.spamguard.viewmodel.AnalyseViewModel;
 
 public class MainActivity extends AppCompatActivity {
@@ -34,6 +38,7 @@ public class MainActivity extends AppCompatActivity {
     private LinearProgressIndicator progress;
     private MaterialCardView cardResultat;
     private Chip chipServeur;
+    private TextView tvTempsReponse;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +50,8 @@ public class MainActivity extends AppCompatActivity {
         progress = findViewById(R.id.progress);
         cardResultat = findViewById(R.id.cardResultat);
         chipServeur = findViewById(R.id.chipServeur);
+        tvTempsReponse = findViewById(R.id.tvTempsReponse);
+        RetrofitClient.initialize(getApplicationContext());
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setOnMenuItemClickListener(item -> {
@@ -54,6 +61,9 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             } else if (id == R.id.action_modele) {
                 startActivity(new Intent(this, ModeleActivity.class));
+                return true;
+            } else if (id == R.id.action_api) {
+                afficherChoixApi();
                 return true;
             }
             return false;
@@ -94,11 +104,15 @@ public class MainActivity extends AppCompatActivity {
                 case CHARGEMENT:
                     progress.setVisibility(View.VISIBLE);
                     btnAnalyser.setEnabled(false);
+                    tvTempsReponse.setVisibility(View.GONE);
                     break;
                 case SUCCES:
                     progress.setVisibility(View.GONE);
                     btnAnalyser.setEnabled(true);
                     afficherResultat(resultat.donnees);
+                    tvTempsReponse.setText(
+                            getString(R.string.temps_reponse, resultat.dureeMs));
+                    tvTempsReponse.setVisibility(View.VISIBLE);
                     break;
                 case ERREUR:
                     progress.setVisibility(View.GONE);
@@ -130,6 +144,57 @@ public class MainActivity extends AppCompatActivity {
         tilMessage.setError(null);
         cacherClavier();
         viewModel.analyser(texte);
+    }
+
+    private void afficherChoixApi() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.choisir_api)
+                .setItems(new CharSequence[]{
+                        getString(R.string.api_serveur),
+                        getString(R.string.api_pc_local)
+                }, (dialog, choix) -> {
+                    if (choix == 0) {
+                        RetrofitClient.useServer(getApplicationContext());
+                        viewModel.verifierServeur();
+                        Snackbar.make(findViewById(R.id.racine), R.string.api_serveur_selectionne,
+                                Snackbar.LENGTH_SHORT).show();
+                    } else {
+                        afficherSaisieUrlLocale();
+                    }
+                })
+                .show();
+    }
+
+    private void afficherSaisieUrlLocale() {
+        EditText champUrl = new EditText(this);
+        champUrl.setSingleLine(true);
+        champUrl.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        champUrl.setHint(R.string.api_url_locale_exemple);
+        champUrl.setText(RetrofitClient.getLocalBaseUrl(this));
+
+        int marge = (int) (16 * getResources().getDisplayMetrics().density + 0.5f);
+        champUrl.setPadding(marge, marge / 2, marge, marge / 2);
+        AlertDialog dialogue = new AlertDialog.Builder(this)
+                .setTitle(R.string.api_pc_local)
+                .setMessage(R.string.api_url_locale_aide)
+                .setView(champUrl)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.api_utiliser_url, null)
+                .create();
+        dialogue.setOnShowListener(ignored -> dialogue.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    try {
+                        RetrofitClient.useLocal(getApplicationContext(),
+                                champUrl.getText().toString());
+                        dialogue.dismiss();
+                        viewModel.verifierServeur();
+                        Snackbar.make(findViewById(R.id.racine), R.string.api_pc_local_selectionne,
+                                Snackbar.LENGTH_SHORT).show();
+                    } catch (IllegalArgumentException e) {
+                        champUrl.setError(e.getMessage());
+                    }
+                }));
+        dialogue.show();
     }
 
     private void afficherResultat(ReponseAnalyse r) {
@@ -165,7 +230,7 @@ public class MainActivity extends AppCompatActivity {
         cardResultat.animate().alpha(1f).translationY(0f).setDuration(350).start();
 
         NestedScrollView scroll = findViewById(R.id.scroll);
-        scroll.post(() -> scroll.smoothScrollTo(0, cardResultat.getTop()));
+        scroll.post(() -> scroll.smoothScrollTo(0, tvTempsReponse.getBottom()));
     }
 
     private void collerDepuisPressePapiers() {
