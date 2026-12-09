@@ -3,6 +3,7 @@ package com.supptic.spamguard.ui;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
@@ -26,6 +27,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.supptic.spamguard.R;
 import com.supptic.spamguard.model.ReponseAnalyse;
 import com.supptic.spamguard.viewmodel.AnalyseViewModel;
+import com.supptic.spamguard.network.RetrofitClient;
 
 public class MainActivity extends AppCompatActivity {
     private AnalyseViewModel viewModel;
@@ -45,6 +47,9 @@ public class MainActivity extends AppCompatActivity {
         progress = findViewById(R.id.progress);
         cardResultat = findViewById(R.id.cardResultat);
         chipServeur = findViewById(R.id.chipServeur);
+        SharedPreferences prefs = getSharedPreferences("spamguard_api", MODE_PRIVATE);
+        boolean apiLocale = prefs.getBoolean("api_locale", false);
+        RetrofitClient.setBaseUrl(apiLocale ? RetrofitClient.getLocalUrl() : RetrofitClient.getServeurUrl());
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setOnMenuItemClickListener(item -> {
@@ -54,6 +59,17 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             } else if (id == R.id.action_modele) {
                 startActivity(new Intent(this, ModeleActivity.class));
+                return true;
+            } else if (id == R.id.action_api_serveur || id == R.id.action_api_locale) {
+                boolean serveur = id == R.id.action_api_serveur;
+                String url = serveur ? RetrofitClient.getServeurUrl() : RetrofitClient.getLocalUrl();
+                RetrofitClient.setBaseUrl(url);
+                SharedPreferences prefs1 = getSharedPreferences("spamguard_api", MODE_PRIVATE);
+                prefs1.edit().putBoolean("api_locale", !serveur).apply();
+                Snackbar.make(findViewById(R.id.racine), serveur
+                                ? "Serveur distant sélectionné"
+                                : "PC local sélectionné", Snackbar.LENGTH_SHORT).show();
+                viewModel.verifierServeur();
                 return true;
             }
             return false;
@@ -76,7 +92,7 @@ public class MainActivity extends AppCompatActivity {
                 case SUCCES:
                     progress.setVisibility(View.GONE);
                     btnAnalyser.setEnabled(true);
-                    afficherResultat(resultat.donnees);
+                    afficherResultat(resultat.donnees, resultat.tempsReponse);
                     break;
                 case ERREUR:
                     progress.setVisibility(View.GONE);
@@ -131,7 +147,7 @@ public class MainActivity extends AppCompatActivity {
         viewModel.analyser(texte);
     }
 
-    private void afficherResultat(ReponseAnalyse r) {
+    private void afficherResultat(ReponseAnalyse r, long tempsReponse) {
         boolean spam = r.isSpam();
         int couleur = ContextCompat.getColor(this, spam ? R.color.danger : R.color.safe);
         int fond = ContextCompat.getColor(this, spam ? R.color.danger_container : R.color.safe_container);
@@ -157,6 +173,9 @@ public class MainActivity extends AppCompatActivity {
         barre.setIndicatorColor(couleur);
         barre.setProgressCompat(0, false);
         barre.setProgressCompat(r.getConfiance(), true);
+
+        TextView tvTempsReponse = findViewById(R.id.tvTempsReponse);
+        tvTempsReponse.setText(getString(R.string.reponse_en, tempsReponse));
 
         cardResultat.setVisibility(View.VISIBLE);
         cardResultat.setAlpha(0f);

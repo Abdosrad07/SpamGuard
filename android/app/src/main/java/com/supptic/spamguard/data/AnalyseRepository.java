@@ -35,7 +35,7 @@ public class AnalyseRepository {
 
     public void analyser(String texte, Rappel<ReponseAnalyse> rappel) {
         long debut = System.currentTimeMillis();
-        executer(api.analyser(new RequeteAnalyse(texte)), resultat -> {
+        executer(RetrofitClient.getApi().analyser(new RequeteAnalyse(texte)), resultat -> {
             if (resultat.etat == Resultat.Etat.SUCCES) {
                 List<Analyse> liste = new ArrayList<>(historique.getValue());
                 liste.add(0, new Analyse(texte, resultat.donnees, resultat.tempsReponse));
@@ -46,11 +46,11 @@ public class AnalyseRepository {
     }
 
     public void infosModele(Rappel<InfosModele> rappel) {
-        executer(api.infosModele(), rappel, 0L);
+        executer(RetrofitClient.getApi().infosModele(), rappel, 0L);
     }
 
     public void verifierServeur(Rappel<EtatServeur> rappel) {
-        executer(api.sante(), rappel, 0L);
+        executer(RetrofitClient.getApi().sante(), rappel, 0L);
     }
 
     public void viderHistorique() {
