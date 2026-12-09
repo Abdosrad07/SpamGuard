@@ -19,6 +19,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
@@ -32,6 +33,7 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnAnalyser;
     private LinearProgressIndicator progress;
     private MaterialCardView cardResultat;
+    private Chip chipServeur;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,6 +44,7 @@ public class MainActivity extends AppCompatActivity {
         btnAnalyser = findViewById(R.id.btnAnalyser);
         progress = findViewById(R.id.progress);
         cardResultat = findViewById(R.id.cardResultat);
+        chipServeur = findViewById(R.id.chipServeur);
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setOnMenuItemClickListener(item -> {
@@ -63,6 +66,29 @@ public class MainActivity extends AppCompatActivity {
                 tilMessage.getEditText().setText(R.string.texte_exemple_normal));
 
         viewModel = new ViewModelProvider(this).get(AnalyseViewModel.class);
+        viewModel.getEtatServeur().observe(this, resultat -> {
+            switch (resultat.etat) {
+                case CHARGEMENT:
+                    chipServeur.setText(R.string.serveur_verification);
+                    chipServeur.setChipBackgroundColor(ColorStateList.valueOf(
+                            ContextCompat.getColor(this, R.color.on_primary_20)));
+                    break;
+                case SUCCES:
+                    boolean enLigne = resultat.donnees != null
+                            && "ok".equals(resultat.donnees.getStatut());
+                    chipServeur.setText(enLigne
+                            ? R.string.serveur_en_ligne : R.string.serveur_hors_ligne);
+                    chipServeur.setChipBackgroundColor(ColorStateList.valueOf(
+                            ContextCompat.getColor(this, enLigne ? R.color.safe : R.color.danger)));
+                    break;
+                case ERREUR:
+                    chipServeur.setText(R.string.serveur_hors_ligne);
+                    chipServeur.setChipBackgroundColor(ColorStateList.valueOf(
+                            ContextCompat.getColor(this, R.color.danger)));
+                    break;
+            }
+        });
+
         viewModel.getAnalyse().observe(this, resultat -> {
             switch (resultat.etat) {
                 case CHARGEMENT:
@@ -86,12 +112,19 @@ public class MainActivity extends AppCompatActivity {
         });
 
         btnAnalyser.setOnClickListener(v -> lancerAnalyse());
+        chipServeur.setOnClickListener(v -> viewModel.verifierServeur());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        viewModel.verifierServeur();
     }
 
     private void lancerAnalyse() {
         String texte = tilMessage.getEditText().getText().toString().trim();
         if (texte.isEmpty()) {
-            tilMessage.setError(getString(R.string.erreur_vide));
+           tilMessage.setError(getString(R.string.erreur_vide));
             return;
         }
         tilMessage.setError(null);

@@ -2,6 +2,9 @@
     <string name="app_name">SpamGuard</string>
     <string name="accueil_titre">Ce SMS est-il une arnaque ?</string>
     <string name="accueil_sous_titre">Collez le message : notre modèle l’analyse en une seconde.</string>
+    <string name="serveur_verification">V&#233;rification&#8230;</string>
+    <string name="serveur_en_ligne">Serveur en ligne</string>
+    <string name="serveur_hors_ligne">Serveur hors ligne</string>
     <string name="hint_message">Message à analyser</string>
     <string name="coller">Coller</string>
     <string name="essayer_exemple">Essayer un exemple</string>
